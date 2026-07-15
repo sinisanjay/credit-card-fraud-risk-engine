@@ -73,20 +73,23 @@ The project follows a modular design, with reusable Python components for prepro
 
 ```mermaid
 flowchart LR
-    A[Credit Card Transactions] --> B[Data Validation and Preprocessing]
-    B --> C[Train-Test Split]
-    C --> D[Model Training Pipeline<br/>(Preprocessing + SMOTE)]
-    D --> E[Model Training and Comparison]
-    E --> F[Selected Random Forest Model]
-    F --> G[Fraud Probability]
+    A[Credit Card Transactions] --> B[Data Validation]
+    B --> C[Data Preprocessing]
+    C --> D[Train-Test Split]
+    D --> E[Training Pipeline]
+    E --> F[Model Training and Comparison]
+    F --> G[Selected Random Forest Model]
 
-    G --> H[Risk Scoring Engine]
-    H --> I[Risk Score and Risk Tier]
-    I --> J[Recommended Action]
+    G --> H[Fraud Probability]
 
-    G --> K[SHAP Explainability]
-    K --> L[Global Explanations]
-    K --> M[Local Transaction Explanations]
+    H --> I[Risk Scoring Engine]
+    I --> J[Risk Score]
+    J --> K[Risk Tier]
+    K --> L[Recommended Action]
+
+    H --> M[SHAP Explainability]
+    M --> N[Global Explanations]
+    M --> O[Local Transaction Explanations]
 ```
 
 ## Dataset
