@@ -1,9 +1,34 @@
+![Python](https://img.shields.io/badge/Python-3.11-blue)
+![scikit-learn](https://img.shields.io/badge/scikit--learn-ML-orange)
+![XGBoost](https://img.shields.io/badge/XGBoost-Classifier-green)
+![SHAP](https://img.shields.io/badge/Explainability-SHAP-red)
+![License](https://img.shields.io/badge/License-MIT-lightgrey)
+
+
 # Credit Card Fraud Risk Engine
 
-An end-to-end machine learning system for detecting fraudulent credit card transactions, explaining model predictions using SHAP and converting fraud probabilities into operational risk scores.
+End-to-end machine learning pipeline for fraud detection, explainable AI (SHAP), and business-oriented risk scoring.
 
 > Portfolio project demonstrating fraud analytics, imbalanced classification,
 > model evaluation, explainable AI and risk-based decision support.
+
+## Table of Contents
+
+- Business Problem
+- Project Overview
+- System Architecture
+- Dataset
+- Project Capabilities
+- Model Comparison
+- Final Model Selection
+- Risk Scoring Engine
+- Model Explainability
+- Repository Structure
+- Notebook Workflow
+- Installation
+- Visual Outputs
+- Roadmap
+- Author
 
 ## Business Problem
 
@@ -22,7 +47,7 @@ This project addresses these challenges by combining machine learning, configura
 
 This project implements an end-to-end Credit Card Fraud Risk Engine that transforms raw transaction data into business-friendly fraud risk assessments.
 
-The workflow includes:
+The end-to-end workflow includes:
 
 1. Data preprocessing and preparation.
 2. Handling class imbalance using SMOTE within the training pipeline.
@@ -34,29 +59,63 @@ The workflow includes:
 
 The project follows a modular design, with reusable Python components for preprocessing, model training, explainability, and risk scoring, making it suitable for extension into production environments.
 
+## Key Features
+
+- End-to-end fraud detection pipeline
+- Handles severe class imbalance using SMOTE
+- Compares multiple ML models
+- Business-oriented risk scoring (0–1000)
+- Configurable risk tiers and actions
+- SHAP-based global and local explainability
+- Modular, reusable Python architecture
+
 ## System Architecture
 
 ```mermaid
 flowchart LR
     A[Credit Card Transactions] --> B[Data Validation and Preprocessing]
     B --> C[Train-Test Split]
-    C --> D[Class Imbalance Handling with SMOTE]
+    C --> D[Model Training Pipeline<br/>(Preprocessing + SMOTE)]
     D --> E[Model Training and Comparison]
-    E --> F[Fraud Probability]
-    F --> G[Risk Score and Risk Tier]
-    F --> H[SHAP Explainability]
-    G --> I[Recommended Action]
-    H --> J[Feature-Level Reason Codes]
+    E --> F[Selected Random Forest Model]
+    F --> G[Fraud Probability]
 
+    G --> H[Risk Scoring Engine]
+    H --> I[Risk Score and Risk Tier]
+    I --> J[Recommended Action]
 
-Important: SMOTE must be applied only to training data, ideally inside the training pipeline. Do not imply that it is applied before the train-test split.
-
-```markdown
+    G --> K[SHAP Explainability]
+    K --> L[Global Explanations]
+    K --> M[Local Transaction Explanations]
+```
 
 ## Dataset
 
-The project uses the publicly available ULB Credit Card Fraud Detection
-dataset.
+This project uses the **Credit Card Fraud Detection** dataset published by ULB and available on Kaggle.
+
+**Dataset:** https://www.kaggle.com/datasets/mlg-ulb/creditcardfraud
+
+Due to the dataset's license and size, the raw data is **not included** in this repository.
+
+After downloading:
+
+1. Create the folder:
+
+```text
+data/raw/
+```
+
+2. Copy the downloaded file:
+
+```text
+creditcard.csv
+```
+
+into
+
+```text
+data/raw/
+```
 
 ### Dataset summary
 
@@ -73,24 +132,15 @@ dataset.
 - `Amount` — transaction amount
 - `V1`–`V28` — anonymized features produced through PCA transformation
 
-The severe class imbalance makes accuracy an unsuitable primary evaluation metric. The project therefore emphasizes PR-AUC, precision, recall, F1-score
-and ROC-AUC.
+###Target:
 
-## Dataset
-- Source: ULB Credit Card Fraud Dataset (Kaggle)
-
-Features:
-- Time
-- Amount
-- V1–V28 anonymized PCA features
-
-Target:
-- Class
-  - 0 = Genuine Transaction
+`Class`
+  - 0 = Legitimate Transaction
   - 1 = Fraudulent Transaction
 
-Challenge:
-- Highly imbalanced dataset (fraud < 1%)
+
+The severe class imbalance makes accuracy an unsuitable primary evaluation metric. The project therefore emphasizes PR-AUC, precision, recall, F1-score
+and ROC-AUC.
 
 ---
 
@@ -138,9 +188,8 @@ Three classification models were evaluated:
 |---|---:|---:|---:|---:|
 | Logistic Regression | 0.9699 | 0.7249 | 0.0580 | 0.9184 |
 | XGBoost | 0.9766 | 0.7931 | 0.3664 | 0.8673 |
-| Random Forest | 0.9683 | 0.8748 | 0.8526 | 0.8265 |
+| **Random Forest** | 0.9683 | 0.8748 | 0.8526 | 0.8265 |
 
-Random Forest was selected due to better recall and fraud detection performance.
 
 ## Final Model Selection
 
@@ -164,10 +213,10 @@ configurable score between **0 and 1000**.
 
 Each transaction receives:
 
-- fraud probability;
-- risk score;
-- risk tier;
-- recommended action.
+- Fraud probability;
+- Risk score;
+- Risk tier;
+- Recommended action.
 
 Example output:
 
@@ -176,7 +225,7 @@ Fraud Probability : 0.8742
 Risk Score         : 874 / 1000
 Risk Tier          : High
 Recommended Action : Escalate for investigation
-```markdown
+```
 
 ---
 
@@ -270,8 +319,7 @@ credit-card-fraud-risk-engine/
 
 ## Notebook Workflow
 
-Run the notebooks in numerical order because later notebooks depend on outputs
-created by earlier stages.
+Run the notebooks sequentially because each notebook builds upon artifacts generated by the previous stage.
 
 | Stage | Purpose |
 |---|---|
@@ -291,46 +339,59 @@ created by earlier stages.
 ```bash
 git clone https://github.com/<your-github-username>/credit-card-fraud-risk-engine.git
 cd credit-card-fraud-risk-engine
-
-python -m venv .venv
-
-# Windows
-.venv\Scripts\activate
-
-# macOS/Linux
-source .venv/bin/activate
-
 ```
-### 2. Install the dependencies.
+
+### 2. Create a virtual environment
 
 ```bash
+python -m venv .venv
+```
 
+### 3. Activate the environment
+
+#### Windows
+.venv\Scripts\activate
+
+#### macOS/Linux
+source .venv/bin/activate
+
+### 4. Install the dependencies.
+
+```bash
 pip install -r requirements.txt
+```
 
+### 5. Launch Jupyter Notebook
+
+```bash
 jupyter notebook
 ```
 
 Execute the notebooks sequentially:
+
+```text
 01_data_understanding.ipynb
 02_eda_visualization.ipynb
 03_model_training_and_evaluation.ipynb
 04_explainability.ipynb
 05_risk_score_generation.ipynb
+```
 
-Note: The notebooks were originally developed and tested in Google Colab. They are organized to run sequentially, with outputs from earlier notebooks being used by later stages of the workflow.
+> **Note:** The notebooks were originally developed and tested in Google Colab. They are organized to run sequentially, with outputs from earlier notebooks being used by later stages of the workflow.
 
 ## Visual Outputs
 
-The project generates visualisations for:
+The project generates visualizations to support model evaluation, risk analysis, and explainability, including:
 
-- class distribution;
-- model comparison;
-- confusion matrix;
-- precision-recall curves;
-- risk-score distribution;
-- global SHAP feature importance;
-- SHAP beeswarm analysis;
-- local SHAP transaction explanations.
+- Target class distribution
+- Model comparison metrics
+- Precision–Recall curve
+- Confusion matrix
+- Risk score distribution
+- Risk tier breakdown
+- Global SHAP feature importance
+- SHAP summary plot
+- Local transaction explanations
 
 ### Model Comparison
 
@@ -340,11 +401,16 @@ The project generates visualisations for:
 
 ![SHAP feature importance](visuals/shap_summary.png)
 
+### Risk Score Distribution
+
+![Risk Score Distribution](visuals/risk_score_distribution.png)
+
+
 ## 🚀 Roadmap
 
 The following enhancements are planned for future releases:
 
-### Near-term Enhancements
+### Next Release
 
 - Integrate SHAP outputs into the Risk Scoring Engine to enrich transaction-level risk assessments with feature contribution explanations.
 
@@ -365,6 +431,8 @@ The following enhancements are planned for future releases:
 
 **Dr. Sini Govindapillai**
 
+LinkedIn:  https://www.linkedin.com/in/sini-govinda-pillai-phd-9239b466/
+
 Data Science and AI professional with experience in banking systems,
 risk-sensitive applications, machine learning and explainable AI.
 
@@ -374,3 +442,13 @@ Areas of interest:
 - Explainable machine learning
 - Banking and financial services
 - Applied data science
+
+
+## License
+
+This project is released under the MIT License. See the LICENSE file for details.
+
+## Acknowledgements
+
+Dataset:
+Credit Card Fraud Detection Dataset (ULB Machine Learning Group)
