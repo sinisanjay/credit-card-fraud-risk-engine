@@ -402,11 +402,11 @@ The project generates visualizations to support model evaluation, risk analysis,
 
 ### SHAP Feature Importance
 
-![SHAP feature importance](visuals/shap_summary.png)
+![SHAP feature importance](visuals/explainability/shap_summary.png)
 
 ### Risk Score Distribution
 
-![Risk Score Distribution](visuals/risk_score_distribution.png)
+![Risk Score Distribution](visuals/riskscore/risk_score_distribution.png)
 
 
 ## 🚀 Roadmap
