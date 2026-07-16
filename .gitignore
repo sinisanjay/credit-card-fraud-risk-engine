@@ -1,0 +1,15 @@
+# Python
+__pycache__/
+*.pyc
+
+# Environment
+.env
+
+# Data
+data/raw/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Models (optional)
+models/saved_models/
