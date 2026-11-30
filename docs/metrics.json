@@ -1,0 +1,38 @@
+{
+  "run": "20261130-080150_random_forest",
+  "model": "random_forest",
+  "evaluated_at": "2026-11-30T09:09:08",
+  "n_test": 56962,
+  "n_test_fraud": 98,
+  "pr_auc": 0.8749,
+  "roc_auc": 0.9683,
+  "default_threshold": {
+    "threshold": 0.5,
+    "precision": 0.8526,
+    "recall": 0.8265,
+    "f1": 0.8394,
+    "confusion_matrix": {
+      "tn": 56850,
+      "fp": 14,
+      "fn": 17,
+      "tp": 81
+    },
+    "flagged_rate": 0.001668
+  },
+  "tuned_threshold": {
+    "threshold": 0.54,
+    "precision": 0.8602,
+    "recall": 0.8163,
+    "f1": 0.8377,
+    "confusion_matrix": {
+      "tn": 56851,
+      "fp": 13,
+      "fn": 18,
+      "tp": 80
+    },
+    "flagged_rate": 0.001633,
+    "objective": "f1",
+    "tuned_on": "train_cv"
+  },
+  "recommended_threshold": 0.54
+}
