@@ -1,0 +1,58 @@
+# configs/train_config.yaml
+# Single source of truth for a training run.
+# Every value that used to be hardcoded in the notebooks or src/ lives here.
+# Paths are relative to the project root.
+
+project:
+  name: credit-card-fraud-risk-engine
+  random_state: 42            # ONE seed, reused by the split, SMOTE and every model
+
+paths:
+  raw_data: data/raw/creditcard.csv          # Kaggle ULB dataset (not committed, see .gitignore)
+  processed_dir: data/processed
+  scored_output: data/scored/scored_transactions.csv
+  models_dir: models
+  visuals_dir: visuals
+
+features:
+  target: Class
+  scale: [Time, Amount]       # columns sent to StandardScaler
+  passthrough: remainder      # V1..V28 are already PCA-scaled, pass them through
+  drop: []                    # columns to drop before training (none today)
+
+split:
+  test_size: 0.2
+  stratify: true              # keep the 0.17% fraud rate equal in train and test
+
+sampler:
+  name: smote
+  enabled: true
+  sampling_strategy: auto     # "auto" = oversample fraud up to the majority count
+  k_neighbors: 5
+
+# The model that gets trained and saved as the "best" model
+selected_model: random_forest
+
+models:
+  logistic:
+    max_iter: 1000
+  random_forest:
+    n_estimators: 100
+    max_depth: null           # null = grow trees fully
+    n_jobs: -1
+  xgboost:
+    n_estimators: 100
+    max_depth: 6
+    learning_rate: 0.1
+    eval_metric: aucpr
+
+evaluation:
+  decision_threshold: 0.5     # probability cut-off for the fraud label
+  primary_metric: pr_auc      # used to pick the best model (better than ROC-AUC for rare fraud)
+
+risk_scoring:
+  score_scale: 1000
+  tiers:
+    thresholds: [0, 300, 600, 850]            # inclusive lower bounds
+    labels: [Low, Medium, High, Critical]
+    colors: ["#2ecc71", "#f39c12", "#e67e22", "#e74c3c"]

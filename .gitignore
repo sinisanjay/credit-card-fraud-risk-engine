@@ -2,14 +2,21 @@
 __pycache__/
 *.pyc
 
-# Environment
+# Environment variables and secrets
 .env
 
 # Data
 data/raw/
 
-# Jupyter
+# Jupyter notebook checkpoints
 .ipynb_checkpoints/
 
 # Models (optional)
 models/saved_models/
+
+# Virtual environments
+venv/
+.venv/
+
+# Artifacts
+artifacts/
