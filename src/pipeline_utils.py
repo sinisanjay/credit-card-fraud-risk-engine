@@ -103,11 +103,6 @@ class PipelineUtils:
             if hasattr(step_obj, "transform"):
                 X_transformed = step_obj.transform(X_transformed)
 
-                '''transformed_feature_names = PipelineUtils._get_transformed_feature_names(
-                    step_obj,
-                    feature_names
-                )'''
-
                 feature_names = [
                     n.split("__")[-1]   # "scaler__Time" -> "Time"
                     for n in PipelineUtils._get_transformed_feature_names(step_obj, feature_names)

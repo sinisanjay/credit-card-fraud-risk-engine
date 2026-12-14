@@ -21,7 +21,5 @@ venv/
 # Artifacts
 artifacts/
 
-*.egg-info/data/scored/
-
 data/scored/
 *.egg-info/

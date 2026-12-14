@@ -182,7 +182,6 @@ def explain_run(run_dir=None, sample_size: Optional[int] = None, save_plot: bool
     sample_size = sample_size or cfg.explainability.global_sample_size
 
     _, _, X_test, y_test = rebuild_split(cfg, split_info)
-    #X = X_test.sample(n=min(sample_size, len(X_test)), random_state=cfg.seed)
     fraud_idx = y_test[y_test == 1].index
     legit = X_test.drop(fraud_idx)
     n_legit = max(sample_size - len(fraud_idx), 0)
