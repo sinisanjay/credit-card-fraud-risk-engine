@@ -56,3 +56,9 @@ risk_scoring:
     thresholds: [0, 300, 600, 850]            # inclusive lower bounds
     labels: [Low, Medium, High, Critical]
     colors: ["#2ecc71", "#f39c12", "#e67e22", "#e74c3c"]
+
+explainability:
+  enabled: true               # false = risk scores only, no SHAP (faster)
+  top_k: 3                    # how many features to report per transaction
+  min_risk_score: 0           # only explain rows scoring >= this (0 = explain every row)
+  global_sample_size: 2000    # test rows used for the model-level importance summary

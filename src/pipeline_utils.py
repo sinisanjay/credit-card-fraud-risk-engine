@@ -103,10 +103,10 @@ class PipelineUtils:
             if hasattr(step_obj, "transform"):
                 X_transformed = step_obj.transform(X_transformed)
 
-                transformed_feature_names = PipelineUtils._get_transformed_feature_names(
-                    step_obj,
-                    feature_names
-                )
+                feature_names = [
+                    n.split("__")[-1]   # "scaler__Time" -> "Time"
+                    for n in PipelineUtils._get_transformed_feature_names(step_obj, feature_names)
+                ]
 
         # Convert back to DataFrame if possible
         if isinstance(X_transformed, np.ndarray):
@@ -121,5 +121,5 @@ class PipelineUtils:
             estimator=final_estimator,
             X_transformed=X_transformed,
             feature_names=feature_names,
-            transformed_feature_names = transformed_feature_names
+            transformed_feature_names = feature_names
         )

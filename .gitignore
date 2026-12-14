@@ -20,3 +20,6 @@ venv/
 
 # Artifacts
 artifacts/
+
+data/scored/
+*.egg-info/

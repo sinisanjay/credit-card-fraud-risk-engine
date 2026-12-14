@@ -102,6 +102,18 @@ class RiskScoringConfig:
     score_scale: int
     tiers: TierConfig
 
+@dataclass
+class ExplainabilityConfig:
+    enabled: bool = True
+    top_k: int = 3
+    min_risk_score: int = 0
+    global_sample_size: int = 2000
+
+    def __post_init__(self):
+        if self.top_k < 1:
+            raise ValueError(f"explainability.top_k must be >= 1, got {self.top_k}")
+        if self.global_sample_size < 1:
+            raise ValueError("explainability.global_sample_size must be >= 1")
 
 @dataclass
 class TrainConfig:
@@ -114,6 +126,7 @@ class TrainConfig:
     models: Dict[str, Dict[str, Any]]
     evaluation: EvaluationConfig
     risk_scoring: RiskScoringConfig
+    explainability: ExplainabilityConfig = field(default_factory=ExplainabilityConfig)
     source_path: Optional[Path] = None
 
     def __post_init__(self):
@@ -179,6 +192,7 @@ def load_config(path: Union[str, Path, None] = None, root: Union[str, Path, None
         models=raw["models"],
         evaluation=EvaluationConfig(**raw.get("evaluation", {})),
         risk_scoring=RiskScoringConfig(score_scale=rs["score_scale"], tiers=TierConfig(**rs["tiers"])),
+        explainability=ExplainabilityConfig(**(raw.get("explainability") or {})),
         source_path=path,
     )
 
