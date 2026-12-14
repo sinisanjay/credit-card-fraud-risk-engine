@@ -20,3 +20,5 @@ venv/
 
 # Artifacts
 artifacts/
+
+*.egg-info/data/scored/
