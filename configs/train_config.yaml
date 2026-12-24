@@ -62,3 +62,14 @@ explainability:
   top_k: 3                    # how many features to report per transaction
   min_risk_score: 0           # only explain rows scoring >= this (0 = explain every row)
   global_sample_size: 2000    # test rows used for the model-level importance summary
+
+
+# Step 9: MLflow experiment tracking
+mlflow:
+  enabled: true                       # false = train/evaluate as before, nothing logged
+  tracking_uri: sqlite:///mlflow.db   # local file in the repo root; an AWS server URL later
+  experiment_name: credit-card-fraud  # ONE experiment: every model is a run inside it, so they can be compared
+  compare_models: [logistic, random_forest, xgboost]   # trained one after another by run_experiment
+  register_best: true                 # register only the winner (by evaluation.primary_metric)
+  registered_model_name: fraud-risk-model
+  champion_alias: champion            # registry alias that always points at the best version so far

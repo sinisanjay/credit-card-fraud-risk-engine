@@ -23,3 +23,7 @@ artifacts/
 
 data/scored/
 *.egg-info/
+
+# MLflow (local tracking)
+mlflow.db
+mlruns/
