@@ -116,6 +116,16 @@ class ExplainabilityConfig:
             raise ValueError("explainability.global_sample_size must be >= 1")
 
 @dataclass
+class MlflowConfig:
+    enabled: bool = True
+    tracking_uri: str = "sqlite:///mlflow.db"
+    experiment_name: str = "credit-card-fraud"
+    compare_models: List[str] = field(default_factory=lambda: ["logistic", "random_forest", "xgboost"])
+    register_best: bool = True
+    registered_model_name: str = "fraud-risk-model"
+    champion_alias: str = "champion"
+
+@dataclass
 class TrainConfig:
     project: ProjectConfig
     paths: PathsConfig
@@ -127,9 +137,14 @@ class TrainConfig:
     evaluation: EvaluationConfig
     risk_scoring: RiskScoringConfig
     explainability: ExplainabilityConfig = field(default_factory=ExplainabilityConfig)
+    mlflow: MlflowConfig = field(default_factory=MlflowConfig)
     source_path: Optional[Path] = None
 
     def __post_init__(self):
+        unknown = [m for m in self.mlflow.compare_models if m not in self.models]
+        if unknown:
+            raise ValueError(f"mlflow.compare_models has models not in models: {unknown}")
+    
         if self.selected_model not in self.models:
             raise ValueError(
                 f"selected_model '{self.selected_model}' not found in models: {list(self.models)}"
@@ -193,6 +208,7 @@ def load_config(path: Union[str, Path, None] = None, root: Union[str, Path, None
         evaluation=EvaluationConfig(**raw.get("evaluation", {})),
         risk_scoring=RiskScoringConfig(score_scale=rs["score_scale"], tiers=TierConfig(**rs["tiers"])),
         explainability=ExplainabilityConfig(**(raw.get("explainability") or {})),
+        mlflow=MlflowConfig(**(raw.get("mlflow") or {})),
         source_path=path,
     )
 
