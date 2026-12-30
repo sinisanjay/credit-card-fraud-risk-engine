@@ -12,7 +12,7 @@ Turns model output into a transaction-level risk assessment:
     from fraud_risk.predict import load_bundle
     from fraud_risk.risk_scoring import score_transactions, score_one
 
-    bundle = load_bundle("artifacts")                 # newest run
+    bundle = load_bundle()                            # the champion, or pass a run folder
     scored = score_transactions(df, bundle)           # batch DataFrame
     result = score_one({"Time": 0, "V1": -1.36, ..., "Amount": 149.62}, bundle)
 
@@ -37,8 +37,7 @@ import pandas as pd
 
 from .config import ExplainabilityConfig
 from .explain import FraudExplainer, format_reason
-from .predict import DEFAULT_ARTIFACTS, load_bundle, predict_transactions, to_frame, validate_input
-
+from .predict import CHAMPION, load_bundle, predict_transactions, to_frame, validate_input
 
 # ---------------------------------------------------------------------------
 # Settings from the bundle
@@ -164,7 +163,7 @@ def main():
     p = argparse.ArgumentParser(description="Risk-score transactions with SHAP explanations.")
     p.add_argument("--input", required=True, help="CSV with Time, V1..V28, Amount")
     p.add_argument("--output", default="data/scored/scored_transactions.csv")
-    p.add_argument("--bundle", default=str(DEFAULT_ARTIFACTS), help="Run folder or artifacts/ (newest run)")
+    p.add_argument("--bundle", default=CHAMPION, help="champion (default), a run folder, or artifacts/ (newest run)")
     p.add_argument("--threshold", default="0.5", help="A number, or 'recommended' to use metrics.json")
     p.add_argument("--top-k", type=int, default=None, help="Features per transaction (default from config)")
     p.add_argument("--min-risk-score", type=int, default=None, help="Only explain rows scoring >= this")
