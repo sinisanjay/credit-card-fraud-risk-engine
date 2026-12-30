@@ -21,15 +21,16 @@ Nothing in train.py or evaluate.py has to change for this.
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Dict, Optional
+from typing import Dict, Optional, Any
 
 import mlflow
 import mlflow.sklearn
 import pandas as pd
+import yaml
 from mlflow.exceptions import MlflowException
 from mlflow.models import infer_signature
 
-from .config import PROJECT_ROOT, TrainConfig
+from .config import PROJECT_ROOT, TrainConfig, load_config
 
 # Small files from the run folder that are worth keeping next to the MLflow run.
 # model_pipeline.joblib is left out: the model is logged with log_model instead.
@@ -163,3 +164,34 @@ def register_best(runs: Dict[str, Dict], cfg: TrainConfig):
     print(f"Registered {best_name} as {cfg.mlflow.registered_model_name} version {version.version} "
           f"(alias '{cfg.mlflow.champion_alias}', {metric} {best_score})")
     return version
+
+
+def load_champion(cfg: Optional[TrainConfig] = None) -> Dict[str, Any]:
+    """Load the champion from the MLflow registry, in the same shape as predict.load_bundle."""
+    cfg = cfg or load_config()
+    mlflow.set_tracking_uri(resolve_tracking_uri(cfg.mlflow.tracking_uri))
+    name, alias = cfg.mlflow.registered_model_name, cfg.mlflow.champion_alias
+
+    client = mlflow.MlflowClient()
+    try:
+        version = client.get_model_version_by_alias(name, alias)
+    except MlflowException as err:
+        raise RuntimeError(
+            f"Could not find '{name}@{alias}' in MLflow. Run python -m fraud_risk.run_experiment first."
+        ) from err
+
+    # Load by version number, so the model and its files always come from the same run.
+    model_uri = f"models:/{name}/{version.version}"
+    signature = mlflow.models.get_model_info(model_uri).signature
+    files = f"runs:/{version.run_id}/run_folder"
+    metrics = mlflow.artifacts.load_dict(f"{files}/metrics.json")
+
+    return {
+        "pipeline": mlflow.sklearn.load_model(model_uri),
+        "feature_names": signature.inputs.input_names(),
+        "config": yaml.safe_load(mlflow.artifacts.load_text(f"{files}/config.yaml")),
+        "metrics": metrics,
+        "recommended_threshold": metrics["recommended_threshold"],
+        "run_dir": Path(client.get_run(version.run_id).data.tags["run_folder"]),
+        "model_version": int(version.version),
+    }

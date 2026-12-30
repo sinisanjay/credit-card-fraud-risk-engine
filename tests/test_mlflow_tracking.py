@@ -4,10 +4,14 @@ Each test writes to its own temporary mlflow.db, so your real one is never touch
 """
 
 import mlflow
+import pandas as pd
 import pytest
 
+from conftest import make_fake_data
 from fraud_risk.evaluate import evaluate_run, load_run, rebuild_split
-from fraud_risk.tracking import flat_metrics, flat_params, log_run, register_best, resolve_tracking_uri
+from fraud_risk.predict import load_bundle, predict_transactions
+from fraud_risk.tracking import (flat_metrics, flat_params, load_champion, log_run,
+                                 register_best, resolve_tracking_uri)
 
 
 @pytest.fixture
@@ -98,3 +102,24 @@ def test_new_version_only_when_it_beats_the_champion(run_dir, tmp_path):
     champion = mlflow.MlflowClient().get_model_version_by_alias(
         cfg.mlflow.registered_model_name, cfg.mlflow.champion_alias)
     assert int(champion.version) == int(version.version) == 2
+
+def test_champion_scores_like_its_run_folder(run_dir, tmp_path):
+    best, cfg = _log_with_pr_auc(run_dir, 0.90, tmp_path)
+    register_best({"random_forest": best}, cfg)
+    newer, _ = _log_with_pr_auc(run_dir, 0.50, tmp_path)               # newer but worse: must not be used
+
+    champion, folder = load_champion(cfg), load_bundle(run_dir)
+    assert champion["model_version"] == 1
+    assert champion["run_dir"].name == run_dir.name
+    assert champion["metrics"]["pr_auc"] == pytest.approx(folder["metrics"]["pr_auc"])
+    for key in ["feature_names", "config", "recommended_threshold"]:
+        assert champion[key] == folder[key], key
+
+    X = make_fake_data(n=50, seed=1)
+    pd.testing.assert_frame_equal(predict_transactions(X, champion), predict_transactions(X, folder))
+
+
+def test_load_champion_explains_what_to_do_when_there_is_none(cfg, tmp_path):
+    cfg.mlflow.tracking_uri = f"sqlite:///{(tmp_path / 'empty.db').as_posix()}"
+    with pytest.raises(RuntimeError, match="run_experiment"):
+        load_champion(cfg)

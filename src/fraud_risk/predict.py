@@ -2,7 +2,7 @@
 
     from fraud_risk.predict import load_bundle, predict_transactions, predict_one
 
-    bundle = load_bundle("artifacts")                 # newest run, or pass a run folder
+    bundle = load_bundle()                            # the champion, or pass a run folder
     predict_transactions(df, bundle)                  # batch DataFrame
     predict_transactions(df, bundle, threshold=bundle["recommended_threshold"])
     predict_one({"Time": 0, "V1": -1.36, ..., "Amount": 149.62}, bundle)
@@ -30,17 +30,24 @@ import yaml
 from .train import MODEL_FILE, load_pipeline
 
 DEFAULT_ARTIFACTS = Path(__file__).resolve().parents[2] / "artifacts"
+CHAMPION = "champion"  # load the registered champion from MLflow instead of a folder
 
 
 # ---------------------------------------------------------------------------
 # Loading
 # ---------------------------------------------------------------------------
 
-def load_bundle(bundle_path: Union[str, Path] = DEFAULT_ARTIFACTS) -> Dict[str, Any]:
-    """Load everything needed to predict from one run folder.
+def load_bundle(bundle_path: Union[str, Path] = CHAMPION) -> Dict[str, Any]:
+    """Load everything needed to predict.
 
-    bundle_path can be a run folder, or the artifacts/ folder (newest run is used).
+    bundle_path can be "champion" (the registered model in MLflow, the default),
+    a run folder, or the artifacts/ folder (newest run is used).
     """
+    if bundle_path == CHAMPION:
+        from .tracking import load_champion  # only import MLflow when it is used
+
+        return load_champion()
+
     path = Path(bundle_path)
     if not (path / MODEL_FILE).exists():
         runs = sorted(p for p in path.glob("*") if (p / MODEL_FILE).exists()) if path.is_dir() else []
@@ -139,7 +146,7 @@ def main():
     p = argparse.ArgumentParser(description="Score transactions with a saved model.")
     p.add_argument("--input", required=True, help="CSV with Time, V1..V28, Amount")
     p.add_argument("--output", default="data/scored/predictions.csv")
-    p.add_argument("--bundle", default=str(DEFAULT_ARTIFACTS), help="Run folder or artifacts/ (newest run)")
+    p.add_argument("--bundle", default=CHAMPION, help="champion (default), a run folder, or artifacts/ (newest run)")
     p.add_argument("--threshold", default="0.5", help="A number, or 'recommended' to use metrics.json")
     a = p.parse_args()
 
